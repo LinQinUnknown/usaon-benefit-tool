@@ -20,19 +20,24 @@ class ObjectLibraryTest(unittest.TestCase):
     def render(self, role):
         # Exercise the real table template without a live database or login.
         env = Environment(
-            loader=ChoiceLoader([
-                DictLoader({
-                    'base.html': (
-                        '{% block content %}{% endblock %}'
-                        '{% block scripts %}{% endblock %}'
+            loader=ChoiceLoader(
+                [
+                    DictLoader(
+                        {
+                            'base.html': (
+                                '{% block content %}{% endblock %}'
+                                '{% block scripts %}{% endblock %}'
+                            ),
+                            'bootstrap5/utils.html': (
+                                '{% macro render_icon(name) %}{% endmacro %}'
+                            ),
+                        },
                     ),
-                    'bootstrap5/utils.html': '{% macro render_icon(name) %}{% endmacro %}',
-                }),
-                FileSystemLoader(TEMPLATES),
-            ]),
+                    FileSystemLoader(TEMPLATES),
+                ],
+            ),
             autoescape=select_autoescape(('html', 'j2')),
         )
-        env.globals['url_for'] = lambda endpoint, **kwargs: '/'
         env.filters['humanize_enum'] = str
         env.filters['dateformat'] = str
         node = SimpleNamespace(
@@ -58,7 +63,9 @@ class ObjectLibraryTest(unittest.TestCase):
                 start = html.index('<table')
                 end = html.index('</table>', start) + len('</table>')
                 table = ElementTree.fromstring(html[start:end])
-                headings = [h.text.strip() for h in table.findall('thead/tr/th') if h.text]
+                headings = [
+                    h.text.strip() for h in table.findall('thead/tr/th') if h.text
+                ]
                 cells = table.findall('tbody/tr/td')
                 self.assertIn('Short name', headings)
                 short_name = cells[headings.index('Short name')]
