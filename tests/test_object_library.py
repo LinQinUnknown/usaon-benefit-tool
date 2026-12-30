@@ -40,6 +40,7 @@ class ObjectLibraryTest(unittest.TestCase):
         )
         env.filters['humanize_enum'] = str
         env.filters['dateformat'] = str
+        env.globals['url_for'] = lambda *_args, **_kwargs: '/'
         node = SimpleNamespace(
             id=161,
             title='Terminal Aerodrome Forecast',
